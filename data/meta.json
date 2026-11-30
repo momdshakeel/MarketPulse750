@@ -1,10 +1,10 @@
 {
-  "as_of": "2026-11-27",
-  "generated_at": "2026-11-27T17:52:24+05:30",
+  "as_of": "2026-11-30",
+  "generated_at": "2026-11-30T18:01:31+05:30",
   "rated": 725,
-  "liquid": 668,
+  "liquid": 666,
   "universe": 751,
-  "prices": 750,
+  "prices": 749,
   "market_cap_known": 725,
-  "seconds": 37
+  "seconds": 61
 }
