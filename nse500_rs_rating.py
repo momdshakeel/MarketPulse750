@@ -42,58 +42,13 @@ import yfinance as yf
 # ---------------- Settings ----------------
 WEIGHTS = {3: 0.40, 6: 0.20, 9: 0.20, 12: 0.20}   # months -> weight
 BATCH_SIZE = 100
+BATCH_RETRIES = 3                # attempts per download batch
+BATCH_RETRY_WAIT = 20            # seconds between attempts
+FFILL_LIMIT = 5                  # forward-fill gaps of at most 5 sessions (halted stocks must not look fresh)
 HISTORY_PERIOD = "2y"
 CHANGE_DAYS = 1                  # RS change vs N trading days ago
 BENCHMARKS = ["^CRSLDX", "^NSEI"]  # Nifty 500, fallback Nifty 50 (for RS Line)
 TRADING_DAYS_52W = 252
-
-
-def download_chart_history(symbol: str, period: str = "2y") -> pd.DataFrame:
-    """Fetch one symbol's daily OHLCV for the interactive chart; never writes to disk."""
-    if period not in {"1y", "2y", "5y"}:
-        raise ValueError("Chart period must be 1y, 2y, or 5y")
-    ticker = str(symbol).strip().upper()
-    if not ticker:
-        raise ValueError("Choose a stock symbol")
-    frame = yf.download(
-        f"{ticker}.NS", period=period, interval="1d", auto_adjust=True,
-        progress=False, threads=False, timeout=25,
-    )
-    if frame is None or frame.empty:
-        raise ValueError(f"No daily price history returned for {ticker}. Check the symbol or try later.")
-    if isinstance(frame.columns, pd.MultiIndex):
-        frame.columns = frame.columns.get_level_values(0)
-    needed = ["Open", "High", "Low", "Close", "Volume"]
-    missing = [column for column in needed if column not in frame.columns]
-    if missing:
-        raise ValueError("Price source omitted chart fields: " + ", ".join(missing))
-    frame = frame[needed].apply(pd.to_numeric, errors="coerce").dropna(subset=["Open", "High", "Low", "Close"])
-    frame.index = pd.to_datetime(frame.index).tz_localize(None).normalize()
-    frame = frame[~frame.index.duplicated(keep="last")].sort_index()
-    # Pull one benchmark history for a relative-strength line. Fall back to Nifty 50
-    # if Yahoo does not return Nifty 500 history. This data also remains in memory only.
-    frame["Benchmark_Close"] = np.nan
-    for benchmark in BENCHMARKS:
-        try:
-            index_frame = yf.download(
-                benchmark, period=period, interval="1d", auto_adjust=True,
-                progress=False, threads=False, timeout=25,
-            )
-            if isinstance(index_frame.columns, pd.MultiIndex):
-                index_frame.columns = index_frame.columns.get_level_values(0)
-            if "Close" not in index_frame:
-                continue
-            index_close = pd.to_numeric(index_frame["Close"], errors="coerce")
-            index_close.index = pd.to_datetime(index_close.index).tz_localize(None).normalize()
-            index_close = index_close[~index_close.index.duplicated(keep="last")].sort_index()
-            aligned = index_close.reindex(frame.index).ffill()
-            if aligned.notna().any():
-                frame["Benchmark_Close"] = aligned
-                frame.attrs["benchmark"] = benchmark
-                break
-        except Exception:
-            continue
-    return frame
 
 MIN_RS_TT = 70                   # Trend Template condition 8
 PREFERRED_RS = 80                # used for "top picks"
@@ -215,14 +170,33 @@ def download_market_data(tickers):
     for i in range(0, len(tickers), BATCH_SIZE):
         batch = tickers[i:i + BATCH_SIZE]
         print(f"Downloading {i + 1}-{i + len(batch)} of {len(tickers)} ...")
-        data = yf.download(batch, period=HISTORY_PERIOD, interval="1d",
-                           auto_adjust=True, progress=False, threads=True)
-        for k in fields:
-            f = data[k]
-            if isinstance(f, pd.Series):
-                f = f.to_frame(batch[0])
-            frames[k].append(f)
+        got = None
+        for attempt in range(1, BATCH_RETRIES + 1):      # one throttled batch must not kill the whole run
+            try:
+                data = yf.download(batch, period=HISTORY_PERIOD, interval="1d",
+                                   auto_adjust=True, progress=False, threads=True)
+                got = {}
+                for k in fields:
+                    f = data[k]
+                    if isinstance(f, pd.Series):
+                        f = f.to_frame(batch[0])
+                    got[k] = f
+                if got["Close"].dropna(axis=1, how="all").shape[1] > 0:
+                    break
+                got = None
+            except Exception as e:
+                got = None
+                print(f"  batch failed (attempt {attempt}/{BATCH_RETRIES}): {e}")
+            if attempt < BATCH_RETRIES:
+                time.sleep(BATCH_RETRY_WAIT)
+        if got is None:
+            print(f"  giving up on this batch of {len(batch)} tickers")
+        else:
+            for k in fields:
+                frames[k].append(got[k])
         time.sleep(1)
+    if not frames["Close"]:
+        raise RuntimeError("Yahoo Finance returned no price data for any batch")
 
     panels = {}
     for k in fields:
@@ -238,9 +212,9 @@ def download_market_data(tickers):
         print(f"Dropping {stale.sum()} stale tickers: {list(close.columns[stale])[:10]}")
     keep = close.columns[~stale]
 
-    out = {"Close": close[keep].ffill()}
+    out = {"Close": close[keep].ffill(limit=FFILL_LIMIT)}
     for k in ("High", "Low"):
-        out[k] = panels[k].reindex(index=close.index, columns=keep).ffill()
+        out[k] = panels[k].reindex(index=close.index, columns=keep).ffill(limit=FFILL_LIMIT)
     out["Volume"] = panels["Volume"].reindex(index=close.index, columns=keep)
     return out
 
@@ -659,7 +633,7 @@ def build_table(prices, bench, meta, ohlcv=None, shares=None):
              "Volume_Pressure_20D", "Up_Down_Vol_Ratio_20D", "Pct_Above_50SMA", "Extension_State",
              "Weighted_Return_%", "Stage", "TT_Score", "TT_Pass", "Stage1_Base", "VCP",
              "VCP_Setup", "Vol_Breakout", "Liquid", "Avg_Value_Cr", "Market_Cap_Cr", "RS_Line_New_High", "RS_Line_Near_High",
-             "RS_Blue_Dot", "RS_Line_Uptrend", "RSI14", "Close", "Chg_1D_%", "Pct_From_52W_High",
+             "RS_Blue_Dot", "RS_Line_Uptrend", "RSI14", "Close", "Pct_From_52W_High",
              "Pct_Above_52W_Low", "SMA50", "SMA150", "SMA200", "Market_Above_10SMA",
              "Market_Above_20SMA", "Market_Trend_OK"]
     front = [c for c in front if c in out.columns]
@@ -793,6 +767,8 @@ def load_saved_results(base, cache_bust=None):
         df = pd.read_csv(os.path.join(base, "latest.csv"))
         with open(os.path.join(base, "meta.json"), encoding="utf-8") as f:
             info = json.load(f)
+    if "Stage" in df.columns:                          # the text 'n/a' is read back as NaN
+        df["Stage"] = df["Stage"].fillna(STAGE_NAMES[0])
     for c in df.columns:                               # True/False columns can come back as text
         if df[c].dtype == object:
             vals = set(df[c].dropna().unique())

@@ -1,15 +1,9 @@
 """Look & feel for the NSE 500 scanner: fonts, global CSS, hero, KPI cards and
 sortable, responsive HTML tables that follow Streamlit's light/dark theme."""
 import json
-import hashlib
-from pathlib import Path
 
 import streamlit as st
 import streamlit.components.v1 as components
-
-_TABLE_COMPONENT = components.declare_component(
-    "marketpulse_result_table", path=str(Path(__file__).with_name("table_component"))
-)
 
 # ---------------------------------------------------------------- fonts
 FONTS = {
@@ -53,31 +47,31 @@ footer{visibility:hidden}
 div[data-testid="stElementContainer"]:has(> div > style),.element-container:has(> style){display:none}
 
 /* hero */
-.hero{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap;margin:1px 0 9px;
-padding:10px 14px;border:1px solid var(--line);border-radius:14px;
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:2px 0 18px;
+padding:20px 22px;border:1px solid var(--line);border-radius:18px;
 background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 9%,var(--soft)),var(--soft));
-box-shadow:0 3px 10px color-mix(in srgb,currentColor 3%,transparent)}
-.eyebrow{font-size:.61rem;letter-spacing:.12em;text-transform:uppercase;opacity:.62;font-weight:650}
-.title{font-size:clamp(1.35rem,2.1vw,1.75rem);font-weight:700;line-height:1.08;margin:.14rem 0 .2rem;
+box-shadow:0 8px 24px color-mix(in srgb,currentColor 4%,transparent)}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;opacity:.6;font-weight:600}
+.title{font-size:clamp(1.7rem,3.4vw,2.6rem);font-weight:700;line-height:1.1;margin:.25rem 0 .4rem;
 background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;
 background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;letter-spacing:-.02em}
-.sub{opacity:.76;font-size:.79rem;max-width:1000px;line-height:1.32}
-.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start}
-.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:3px 8px;
-font-size:.66rem;white-space:nowrap;backdrop-filter:blur(8px)}
+.sub{opacity:.72;font-size:.95rem;max-width:780px;line-height:1.5}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:5px 12px;
+font-size:.78rem;white-space:nowrap;backdrop-filter:blur(8px)}
 .chip b{font-weight:600}
 
 /* KPI cards */
-.kpis{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:2px 0 10px}
-.kpi{position:relative;overflow:hidden;border-radius:10px;padding:8px 9px 7px 13px;min-width:0;
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px;margin:4px 0 20px}
+.kpi{position:relative;overflow:hidden;border-radius:14px;padding:14px 16px 13px 20px;
 border:1px solid var(--line);background:color-mix(in srgb,var(--soft) 70%,transparent);
 transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
 .kpi:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--kc,var(--accent)) 48%,var(--line));
 box-shadow:0 8px 20px color-mix(in srgb,currentColor 7%,transparent)}
-.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--kc,var(--accent))}
-.kpi .l{font-size:.6rem;letter-spacing:.065em;text-transform:uppercase;opacity:.68;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi .v{font-size:1.42rem;font-weight:700;line-height:1.04;letter-spacing:-.02em;margin-top:2px}
-.kpi .s{font-size:.62rem;opacity:.64;margin-top:2px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--kc,var(--accent))}
+.kpi .l{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;opacity:.62;font-weight:600}
+.kpi .v{font-size:2rem;font-weight:700;line-height:1.15;letter-spacing:-.02em;margin-top:2px}
+.kpi .s{font-size:.75rem;opacity:.55;margin-top:1px}
 
 /* tabs as pills (works with old and new Streamlit tab markup) */
 [role="tablist"]{gap:8px!important;overflow-x:auto;border-bottom:none!important;box-shadow:none!important;
@@ -112,27 +106,18 @@ div[data-baseweb="select"]>div,.stTextInput input{border-radius:10px!important}
 .screen-info .kicker{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;opacity:.55;font-weight:700}
 .screen-info .heading{font-size:1.05rem;font-weight:700;line-height:1.2;margin:3px 0}
 .screen-info .description{font-size:.82rem;line-height:1.4;opacity:.7}
-.st-key-screen-library-control{padding:8px 10px 1px;border-radius:12px;
-background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 10%,var(--soft)),var(--soft));
-border:1px solid color-mix(in srgb,var(--accent) 26%,var(--line))}
-.st-key-screen-library-control [data-baseweb="select"]>div{
-background:color-mix(in srgb,var(--accent) 5%,var(--soft))!important;
-border-color:color-mix(in srgb,var(--accent) 38%,var(--line))!important}
-.st-key-screen-library-control [data-baseweb="select"]:hover>div{
-border-color:color-mix(in srgb,var(--accent) 58%,var(--line))!important}
 div[data-testid="stSelectbox"] label{font-size:.76rem!important;font-weight:700!important;letter-spacing:.02em}
 div[data-testid="stSelectbox"] [data-baseweb="select"]>div{min-height:44px!important}
-@media (max-width:1100px) and (min-width:641px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:900px){.sub{max-width:100%}.kpis{gap:8px}}
+@media (max-width:900px){.sub{max-width:100%}.kpis{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px}}
 @media (max-width:640px){
   .block-container{padding-top:2.8rem!important;padding-bottom:2rem!important;padding-left:.7rem!important;padding-right:.7rem!important}
-  .hero{align-items:flex-start;gap:7px;margin-bottom:8px;padding:10px 10px;border-radius:12px}.title{font-size:clamp(1.28rem,5.2vw,1.6rem)}
-  .sub{font-size:.76rem;line-height:1.32}.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:4px}
-  .chip{font-size:.62rem;white-space:normal;overflow-wrap:anywhere;padding:3px 6px;text-align:center}
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:9px}
-  .kpi{padding:8px 8px 7px 12px;border-radius:9px}.kpi:before{width:3px}
+  .hero{align-items:flex-start;gap:10px;margin-bottom:12px;padding:16px 14px;border-radius:14px}.title{font-size:clamp(1.55rem,7vw,2rem)}
+  .sub{font-size:.86rem;line-height:1.42}.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:6px}
+  .chip{font-size:.7rem;white-space:normal;overflow-wrap:anywhere;padding:5px 8px;text-align:center}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+  .kpi{padding:11px 10px 10px 14px;border-radius:11px}.kpi:before{width:4px}
   .kpi:hover{transform:none}
-  .kpi .l{font-size:.6rem}.kpi .v{font-size:1.24rem}.kpi .s{font-size:.62rem;line-height:1.15}
+  .kpi .v{font-size:1.45rem}.kpi .s{font-size:.68rem;line-height:1.25}
   [role="tablist"]{gap:6px!important;padding-bottom:8px}
   [role="tablist"] [role="tab"]{padding:7px 12px!important}
   [role="tablist"] [role="tab"] p{font-size:.82rem}
@@ -144,19 +129,17 @@ div[data-testid="stSelectbox"] [data-baseweb="select"]>div{min-height:44px!impor
 }
 @media (max-width:380px){
   .block-container{padding-left:.55rem!important;padding-right:.55rem!important}
-  .kpi .v{font-size:1.16rem}.kpi .l{font-size:.57rem}.kpi .s{font-size:.6rem}
+  .kpi .v{font-size:1.3rem}.kpi .l{font-size:.62rem}.kpi .s{font-size:.64rem}
   .meter .mn{font-size:.65rem}.chip{font-size:.66rem}
 }
 </style>
 """
 
 
-def inject_css(font: str, hide_sidebar: bool = False) -> None:
+def inject_css(font: str) -> None:
     css = (_PAGE_CSS
            .replace("__IMPORT__", f"@import url('{font_url(font)}');" if font_url(font) else "")
            .replace("__FAMILY__", font_family(font)))
-    if hide_sidebar:
-        css = css.replace("</style>", "section[data-testid='stSidebar'],button[data-testid='stSidebarCollapsedControl'],div[data-testid='stSidebarCollapsedControl']{display:none!important}</style>")
     st.markdown(css, unsafe_allow_html=True)
 
 
@@ -171,20 +154,9 @@ def hero(title: str, subtitle: str, chips: list, eyebrow: str = "MarketPulse 750
 def kpis(items: list) -> None:
     """items: (label, value, sub, colour)"""
     cards = "".join(
-        f'<div class="kpi" style="flex:1 1 145px;min-width:120px;box-sizing:border-box;'
-        f'position:relative;overflow:hidden;border:1px solid rgba(100,116,139,.24);'
-        f'border-left:4px solid {c};border-radius:10px;padding:8px 9px 7px;'
-        f'background:rgba(100,116,139,.055);">'
-        f'<div class="l" style="font-size:.6rem;letter-spacing:.065em;text-transform:uppercase;'
-        f'font-weight:650;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{l}</div>'
-        f'<div class="v" style="font-size:1.42rem;font-weight:700;line-height:1.04;letter-spacing:-.02em;margin-top:2px;">{v}</div>'
-        f'<div class="s" style="font-size:.62rem;opacity:.68;margin-top:2px;line-height:1.15;'
-        f'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{s}</div></div>' for l, v, s, c in items)
-    st.markdown(
-        f'<div class="kpis" style="display:flex;flex-flow:row wrap;align-items:stretch;gap:8px;'
-        f'width:100%;margin:2px 0 10px;">{cards}</div>',
-        unsafe_allow_html=True,
-    )
+        f'<div class="kpi" style="--kc:{c}"><div class="l">{l}</div><div class="v">{v}</div>'
+        f'<div class="s">{s}</div></div>' for l, v, s, c in items)
+    st.markdown(f'<div class="kpis">{cards}</div>', unsafe_allow_html=True)
 
 
 def meters(items: list) -> None:
@@ -235,7 +207,6 @@ SPEC = {
     "RS_Blue_Dot": dict(t="Blue dot", type="dot", pri=3),
     "RSI14": dict(t="RSI", type="n1", pri=2),
     "Close": dict(t="Close", type="n2", pri=1),
-    "Chg_1D_%": dict(t="1D change %", type="spct", pri=1),
     "Pct_From_52W_High": dict(t="From 52W high", type="pct", pri=2),
     "Pct_Above_50SMA": dict(t="Above 50 SMA", type="pct", pri=2),
     "Extension_State": dict(t="Extension", type="text", pri=3),
@@ -262,6 +233,11 @@ SPEC = {
     "Market_Above_20SMA": dict(t="Market above 20-day SMA", type="chk", pri=3),
     # industry table
     "Rank": dict(t="#", type="n0", pri=1),
+    "Confluence": dict(t="Tags", type="n0", pri=1),
+    "Tag_List": dict(t="Confluence tags", type="text", pri=2, left=True),
+    "Weight_%": dict(t="Weight", type="pct", pri=1),
+    "Qty": dict(t="Qty", type="cr0", pri=1),
+    "Amount": dict(t="Amount ₹", type="cr0", pri=1),
     "Group": dict(t="Group", type="grp", pri=1, left=True),
     "Pct_Above_200": dict(t="Above 200 SMA", type="pct0", pri=3),
     "Pct_Stage2": dict(t="Stage 2", type="pct0", pri=3),
@@ -281,10 +257,10 @@ COLS_DEFAULT = ["Symbol", "Trend_State", "Company Name", "Sector", "Sector_Rank"
                 "Sector_Strength", "RS_Excess_3M_%", "RS_Excess_6M_%", "RS_Improving", "RS_Change",
                 "Stage", "TT_Score",
                 "Volume_Pressure_20D", "Up_Down_Vol_Ratio_20D", "Pct_Above_50SMA", "Extension_State",
-                "Liquid", "Avg_Value_Cr", "Market_Cap_Cr", "RS_Line_New_High", "RS_Blue_Dot", "RSI14", "Close", "Chg_1D_%",
+                "Liquid", "Avg_Value_Cr", "Market_Cap_Cr", "RS_Line_New_High", "RS_Blue_Dot", "RSI14", "Close",
                 "Pct_From_52W_High", "Pct_Above_52W_Low", "Weighted_Return_%"]
 COLS_PATTERN = ["Symbol", "RS_Rating", "Stage", "TT_Score", "VCP", "VCP_Contractions", "Vol_Dry_Up",
-                "VCP_Setup", "Pivot", "Pct_To_Pivot", "Close", "Chg_1D_%", "Vol_Breakout", "Breakout_Days_Ago",
+                "VCP_Setup", "Pivot", "Pct_To_Pivot", "Close", "Vol_Breakout", "Breakout_Days_Ago",
                 "Breakout_Vol_x", "Vol_x_50d", "Stage1_Base", "Base_Days", "Base_Depth_%", "Liquid",
                 "Avg_Value_Cr", "Market_Cap_Cr", "Sector", "Company Name"]
 COLS_SECTOR_STRENGTH = ["Rank", "Group", "Sector_Score", "Stocks", "Median_RS", "Avg_RS", "Avg_RS_Change",
@@ -303,7 +279,7 @@ html.dark{--g:#34d399;--a:#fbbf24;--r:#f87171;--b:#60a5fa}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:13.5px/1.35 var(--ff)}
 .wrap{height:calc(100vh - 48px);overflow:auto;border:1px solid var(--line);border-radius:14px;
-overscroll-behavior:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+overscroll-behavior:contain;scrollbar-width:thin}
 table{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content}
 th{position:sticky;top:0;z-index:3;padding:0 12px;height:42px;text-align:right;white-space:nowrap;cursor:pointer;
 user-select:none;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;
@@ -365,7 +341,7 @@ html.dark .s3{color:#fbbf24}
 .seg.full i.on{background:var(--g)}
 .ttn{font-weight:600}.full+.ttn{color:var(--g)}
 .up{color:var(--g);font-weight:600}.dn{color:var(--r);font-weight:600}
-.faint{opacity:.55}
+.faint{opacity:.35}
 .ok{color:var(--g);font-weight:700}
 .dotx{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--accent);
 box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
@@ -380,7 +356,8 @@ box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 background:var(--bg);color:var(--fg);font:inherit;outline:none}
 .searchbar input:focus{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
 .count{font-size:.82rem;opacity:.65;white-space:nowrap}
-@media (max-width:620px){td,th{padding:0 8px}html,body{font-size:12.5px}}
+@media (max-width:900px){.p3{display:none}}
+@media (max-width:620px){.p2{display:none}td,th{padding:0 8px}html,body{font-size:12.5px}}
 @media (max-width:560px){.overlay{padding:0}.dialog{width:100%;height:100%;max-height:100vh;border:0;border-radius:0;padding:16px 12px}}
 @media (max-width:420px){.searchbar{gap:6px}.searchbar input{font-size:16px;padding:9px}.count{font-size:.72rem}}
 </style></head><body>
@@ -406,10 +383,52 @@ const DETAIL_TT=[
 const val=(d,k)=>d[k]==null?'–':d[k];
 const num=(d,k,digits=1,suffix='')=>d[k]==null?'–':Number(d[k]).toFixed(digits)+suffix;
 function closeDetails(){document.getElementById('overlay').style.display='none';}
+function openDetails(symbol){
+  const d=P.details.find(x=>String(x.Symbol)===String(symbol));if(!d)return;
+  const change=Number(d['Chg_1D_%']||0),changeClass=change>=0?'positive':'negative';
+  const conditionRows=DETAIL_TT.map(([k,label])=>'<div class="check"><b class="'+(d[k]?'positive':'negative')+'">'+(d[k]?'✓':'×')+'</b><span>'+esc(label)+'</span></div>').join('');
+  const setups=[['VCP_Setup','VCP setup'],['Vol_Breakout','Volume breakout'],['Stage1_Base','Stage 1 base'],['RS_Blue_Dot','RS blue dot']]
+    .filter(([k])=>d[k]).map(([,label])=>'<span class="tag">'+label+'</span>').join('');
+  const mc=P.marketContext||{};
+  const trendReason={
+    'Strong trend':'Stage 2, trend-template score ≥6/8, RS rating ≥80, and positive, improving 3-month relative strength.',
+    'Developing':'Stage 2, trend-template score ≥5/8, RS rating ≥70, and positive 3-month relative strength.',
+    'Weakening':'Stage 4, or a low trend-template score / negative relative strength with down-volume pressure.',
+    'Mixed':'The scanner rules do not currently align as a strong, developing, or weakening trend.'
+  }[d.Trend_State]||'Trend status appears after the next daily scan.';
+  const marketLine=mc.market_state
+    ?'<div class="dsub">Broad market: <b>'+esc(mc.market_state)+'</b> · '+esc(num(mc,'pct_above_50',0,'%'))+' above 50 SMA · '+esc(num(mc,'pct_above_200',0,'%'))+' above 200 SMA</div>'
+    :'<div class="dsub">Broad-market context appears after the next daily scan.</div>';
+  const sectorLine=d.Sector_Rank==null
+    ?'<div class="dsub">Sector strength appears after the next daily scan.</div>'
+    :'<div class="dsub">Sector rank <b>'+esc(d.Sector_Rank)+'</b> · strength score <b>'+esc(d.Sector_Strength==null?'–':d.Sector_Strength)+'</b></div>';
+  document.getElementById('detail').innerHTML=
+    '<div class="dhead"><div><h2>'+esc(val(d,'Symbol'))+'</h2><div class="dsub">'+esc(val(d,'Company Name'))+
+    (d.Sector?' · '+esc(d.Sector):'')+'</div></div><div class="dprice">₹'+esc(num(d,'Close',2))+
+    '<div class="'+changeClass+'" style="font-size:.82rem">'+(change>0?'+':'')+esc(num(d,'Chg_1D_%',2,'%'))+'</div></div></div>'+
+    '<div class="cards">'+[
+      ['Trend status',val(d,'Trend_State')],['RS rating',val(d,'RS_Rating')],['Stage',val(d,'Stage')],
+      ['RS vs Nifty · 3M',num(d,'RS_Excess_3M_%',1,'%')],['RS vs Nifty · 6M',num(d,'RS_Excess_6M_%',1,'%')],
+      ['RS improving',d.RS_Improving==null?'–':(d.RS_Improving?'Yes':'No')],
+      ['Volume vs 50-day avg',num(d,'Vol_x_50d',1,'×')],['20D volume pressure',val(d,'Volume_Pressure_20D')],
+      ['Up/down volume · 20D',num(d,'Up_Down_Vol_Ratio_20D',2,'×')],['Above 50 SMA',num(d,'Pct_Above_50SMA',1,'%')],
+      ['Extension',val(d,'Extension_State')],['From 52-week high',num(d,'Pct_From_52W_High',1,'%')],
+      ['RS change',num(d,'RS_Change',1)],['RSI (14)',num(d,'RSI14',1)],
+      ['Weighted return',num(d,'Weighted_Return_%',1,'%')],['Avg traded value',num(d,'Avg_Value_Cr',1,' cr/day')]
+    ].map(([label,value])=>'<div class="metric"><div class="label">'+label+'</div><div class="value">'+esc(value)+'</div></div>').join('')+'</div>'+
+    '<div class="section"><h3>Trend status rules</h3><div class="dsub">'+esc(trendReason)+' These are screening heuristics, not forecasts.</div></div>'+
+    '<div class="section"><h3>Trend template ('+esc(val(d,'TT_Score'))+'/8)</h3><div class="checks">'+conditionRows+'</div></div>'+
+    '<div class="section"><h3>Setups today</h3><div class="tags">'+(setups||'<span class="dsub">No active setup flags</span>')+'</div></div>'+
+    '<div class="section"><h3>Base details</h3><div class="dsub">'+(d.Base_Forming?'Base forming':'No current base detected')+
+    ' · '+(d.Base_Days==null?'–':esc(d.Base_Days)+' sessions')+
+    (d['Base_Depth_%']==null?'':' · '+esc(num(d,'Base_Depth_%',1,'%'))+' depth')+'</div></div>'+
+    '<div class="section"><h3>Market and sector context</h3>'+marketLine+sectorLine+'</div>';
+  document.getElementById('overlay').style.display='flex';
+}
 function cell(c,r){
   const v=r[c.k],k='<td class="'+pc(c)+'">';
   switch(c.type){
-    case 'sym':return k+'<span class="symcell"><a class="sym" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=NSE%3A'+encodeURIComponent(v)+'">'+esc(v)+'</a><button class="info-btn" type="button" title="Stock details and chart" aria-label="Stock details and chart for '+esc(v)+'" data-symbol="'+esc(v)+'">i</button></span></td>';
+    case 'sym':return k+'<span class="symcell"><a class="sym" target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=NSE%3A'+encodeURIComponent(v)+'">'+esc(v)+'</a><button class="info-btn" type="button" title="Stock details" aria-label="Stock details for '+esc(v)+'" data-symbol="'+esc(v)+'">i</button></span></td>';
     case 'grp':return k+'<b>'+esc(v)+'</b></td>';
     case 'cr0':return k+(v==null?'<span class="faint">–</span>':Number(v).toLocaleString('en-IN',{maximumFractionDigits:0}))+'</td>';
     case 'cr':return k+(v==null?'<span class="faint">–</span>':Number(v).toLocaleString('en-IN',{maximumFractionDigits:1}))+'</td>';
@@ -449,13 +468,13 @@ function draw(){
     document.getElementById('count').textContent=query?rows.length+' of '+P.rows.length+' rows':P.rows.length+' rows';}
   document.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;
     if(k===sk)sd=-sd;else{sk=k;sd=P.cols.find(c=>c.k===k).left?1:-1;}draw();});
-  document.querySelectorAll('.info-btn').forEach(btn=>btn.onclick=e=>{e.stopPropagation();window.parent.postMessage({type:'marketpulse:chart-request',symbol:btn.dataset.symbol,nonce:Date.now()},'*');});
+  document.querySelectorAll('.info-btn').forEach(btn=>btn.onclick=e=>{e.stopPropagation();openDetails(btn.dataset.symbol);});
 }
 if(P.searchLabel)document.getElementById('search').addEventListener('input',e=>{query=e.target.value.trim().toLocaleLowerCase();draw();});
 // follow the Streamlit theme (light / dark / custom) live
 function sync(){
   let bg,fg;
-  try{let d=window.parent.document,w=window.parent;if(!d.querySelector('.stApp')){w=window.parent.parent;d=w.document;}const app=d.querySelector('.stApp'),cs=w.getComputedStyle(app);bg=cs.backgroundColor;fg=cs.color;}catch(e){}
+  try{const app=window.parent.document.querySelector('.stApp'),cs=window.parent.getComputedStyle(app);bg=cs.backgroundColor;fg=cs.color;}catch(e){}
   if(!bg||bg==='rgba(0, 0, 0, 0)'||!fg){const d=matchMedia('(prefers-color-scheme: dark)').matches;bg=d?'rgb(14,17,23)':'rgb(255,255,255)';fg=d?'rgb(250,250,250)':'rgb(49,51,63)';}
   const r=document.documentElement;r.style.setProperty('--bg',bg);r.style.setProperty('--fg',fg);
   const m=(bg.match(/[\d.]+/g)||[255,255,255]).map(Number);r.classList.toggle('dark',(0.299*m[0]+0.587*m[1]+0.114*m[2])<128);
@@ -498,17 +517,7 @@ def table(df, keys, sort, font="Inter", density="Comfortable",
             .replace("__FAMILY__", font_family(font))
             .replace("__ROWH__", str(rowh))
             .replace("__PAYLOAD__", payload))
-    identity_key = "Symbol" if "Symbol" in df.columns else (df.columns[0] if len(df.columns) else "table")
-    identity = df[identity_key].head(3).fillna("").astype(str).tolist() if len(df) and identity_key in df else []
-    key_source = json.dumps([keys, search_keys or [], search_label, titles or {}, identity_key, identity], sort_keys=True)
-    component_key = "mp_table_" + hashlib.md5(key_source.encode("utf-8")).hexdigest()[:14]
-    clicked = _TABLE_COMPONENT(html=html, height=height, key=component_key, default=None)
-    if isinstance(clicked, dict) and clicked.get("symbol"):
-        nonce = clicked.get("nonce")
-        if nonce and nonce != st.session_state.get("_last_table_chart_click"):
-            st.session_state["_last_table_chart_click"] = nonce
-            st.session_state["_symbol_chart_request"] = str(clicked["symbol"])
-            st.rerun()
+    _embed(html, height)
 
 
 def _embed(html: str, height: int) -> None:
@@ -517,47 +526,3 @@ def _embed(html: str, height: int) -> None:
         st.iframe(html, height=height)
     else:
         components.html(html, height=height, scrolling=False)
-
-
-def chart_explorer(bars, symbol: str, base_start: str, base_end: str, pivot: float,
-                   base_history=None, visible_window="2Y") -> None:
-    """Render a transient chart with RS, moving averages, volume and base overlays."""
-    spans = {"3M": 63, "6M": 126, "1Y": 252, "2Y": 504, "5Y": 1260}
-    visible_bars = bars[-spans.get(visible_window, len(bars)):]
-    first_date = visible_bars[0].get("date", "0000-00-00") if visible_bars else "0000-00-00"
-    visible_bases = [row for row in (base_history or []) if row.get("_breakout", "") >= first_date]
-    payload = json.dumps({"symbol": symbol, "bars": visible_bars, "start": base_start,
-                          "end": base_end, "pivot": float(pivot), "bases": visible_bases}).replace("</", "<\\/")
-    html = r"""<!doctype html><html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-html,body{margin:0;background:#fff;color:#243042;font-family:Inter,Arial,sans-serif}
-#toolbar{display:flex;gap:6px;align-items:center;padding:6px 9px;border:1px solid #dbe1e9;border-bottom:0;border-radius:12px 12px 0 0;font-size:12px;flex-wrap:wrap}
-#toolbar b{margin-right:auto;color:#334155}#toolbar span{padding:4px 8px;border:1px solid #dbe1e9;border-radius:6px;background:#fff}
-#chart{height:575px;width:100%;min-width:320px;border:1px solid #dbe1e9;border-radius:0 0 12px 12px;overflow:hidden}
-.hint{font-size:11px;color:#788394;padding:5px 8px}
-</style></head><body><div id="toolbar"><b>__SYMBOL__ · NSE</b><span>Daily</span><span>Candles</span><span>EMA 10</span><span>EMA 21</span><span>SMA 50</span><span>SMA 200</span><span>RS vs index</span><span>Volume</span></div><div id="chart"></div><div class="hint">Daily adjusted candles · Base dates and pivot are user marked. Drag to pan; scroll or pinch to zoom.</div>
-<script src="https://cdn.jsdelivr.net/npm/klinecharts@10.1.1/dist/umd/klinecharts.min.js"></script>
-<script>
-const P=__PAYLOAD__;
-function start(){
- if(!window.klinecharts){document.getElementById('chart').innerHTML='Chart library did not load. Check browser network access and reload.';return;}
- const rsByTime=new Map(P.bars.map(b=>[b.timestamp,b.rs]));
- try{klinecharts.registerIndicator({name:'MP_RS_LINE',shortName:'RS vs index',series:'normal',precision:2,figures:[{key:'rs',title:'RS: ',type:'line'}],calc:(data)=>data.map(k=>({rs:rsByTime.get(k.timestamp)??null}))});}catch(e){}
- const c=klinecharts.init('chart');c.setTimezone('Asia/Kolkata');
- c.setSymbol({ticker:P.symbol+' · NSE',pricePrecision:2,volumePrecision:0});c.setPeriod({span:1,type:'day'});c.setLocale('en-US');
- c.setDataLoader({getBars:({callback})=>callback(P.bars)});
- c.createIndicator({name:'EMA',calcParams:[10,21],paneId:'candle_pane'},true);
- c.createIndicator({name:'MA',calcParams:[50,200],paneId:'candle_pane'},true);
- c.createIndicator('VOL');c.createIndicator('MP_RS_LINE');
- const ts=s=>{const a=s.split('-').map(Number);return Date.UTC(a[0],a[1]-1,a[2],0,0,0)-330*60000};
- const mark=()=>{const lo=ts(P.start),hi=ts(P.end);
-  c.createOverlay({name:'verticalStraightLine',points:[{timestamp:lo}],extendData:'Base start'});
-  c.createOverlay({name:'verticalStraightLine',points:[{timestamp:hi}],extendData:'Base end'});
-  c.createOverlay({name:'priceLine',points:[{timestamp:hi,value:P.pivot}],extendData:'Selected pivot'});
-  P.bases.forEach((b,i)=>c.createOverlay({name:'horizontalSegment',points:[{timestamp:ts(b._end),value:Number(b._pivot)},{timestamp:ts(b._breakout),value:Number(b._pivot)}],extendData:'B'+(i+1)}));
- };setTimeout(mark,180);
-}
-start();
-</script></body></html>""".replace("__PAYLOAD__", payload).replace("__SYMBOL__", symbol)
-    _embed(html, 670)

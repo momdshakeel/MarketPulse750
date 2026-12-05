@@ -65,6 +65,10 @@ def main():
         sys.exit(f"ERROR: newest price is {age} days old - keeping the previous results.")
 
     bench = m.get_benchmark()
+    bench_lag = (prices.index[-1] - bench.index[-1]).days
+    if bench_lag > 0:
+        print(f"WARNING: benchmark is {bench_lag} day(s) behind the stock prices "
+              f"({bench.index[-1].date()} vs {prices.index[-1].date()}).")
     shares = get_shares(prices.columns.tolist())
     result, as_of = m.build_table(prices, bench, meta, ohlcv=md, shares=shares)
     if len(result) < 0.5 * len(meta):
@@ -73,6 +77,7 @@ def main():
     info = m.save_results(result, as_of, OUT, extra={
         "universe": int(len(meta)), "prices": int(prices.shape[1]),
         "market_cap_known": int(result["Market_Cap_Cr"].notna().sum()),
+        "benchmark_as_of": str(bench.index[-1].date()),
         "seconds": int(time.time() - t0)})
     print(f"Saved {OUT}/latest.csv: {info['rated']} stocks rated, {info['liquid']} liquid, "
           f"prices as of {info['as_of']} ({info['seconds']}s)")
